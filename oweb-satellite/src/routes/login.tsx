@@ -5,6 +5,7 @@ import { ContinueWithOweb } from '@/components/continue-with-oweb'
 import { supabase } from '@/integrations/supabase/client'
 import { useAuth } from '@/lib/auth/auth-context'
 import { ensureAirbyteProfile } from '@/lib/airbyte/ensure-profile'
+import { owebOnboardingUrl } from '@/lib/airbyte/constants'
 import { ensureWorkspaceLink } from '@/lib/airbyte/workspace-link'
 import { fetchMyWorkspaces } from '@/lib/workspace/workspace-queries'
 import {
@@ -79,10 +80,12 @@ function LoginPage() {
         if (data.session?.user) {
           await ensureAirbyteProfile(data.session.user)
           const workspaceId = await ensureWorkspaceAfterLogin(data.session.user.id)
-          if (workspaceId) {
-            auth.setWorkspaceId(workspaceId)
-            await ensureWorkspaceLink(workspaceId)
+          if (!workspaceId) {
+            window.location.assign(owebOnboardingUrl())
+            return
           }
+          auth.setWorkspaceId(workspaceId)
+          await ensureWorkspaceLink(workspaceId)
           window.location.assign('/dashboard')
           return
         }
@@ -96,10 +99,12 @@ function LoginPage() {
         if (data.session?.user) {
           await ensureAirbyteProfile(data.session.user)
           const workspaceId = await ensureWorkspaceAfterLogin(data.session.user.id)
-          if (workspaceId) {
-            auth.setWorkspaceId(workspaceId)
-            await ensureWorkspaceLink(workspaceId)
+          if (!workspaceId) {
+            window.location.assign(owebOnboardingUrl())
+            return
           }
+          auth.setWorkspaceId(workspaceId)
+          await ensureWorkspaceLink(workspaceId)
         }
         window.location.assign('/dashboard')
       }
